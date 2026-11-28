@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Tool-call logs from the MCP server
+logs/
+
+# Secrets
+.env
+
+# Test caches
+.hypothesis/
+.pytest_cache/
+
+# Editor, Jupyter and OS clutter
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,22 @@
+# Section 2 — Policies
+
+A dark-themed technical diagram (1800 × 600 px, 3:1 ratio, delivered as an opaque PNG saved to `assets/images/section2.png`, under 1 MB) illustrating how every conversation is scored: one scenario's possible offers laid out on a single line, from what should apply, through what is merely allowed, to what is forbidden. Above it, the eight policies every rung uses. Background near-black graphite (#101217), flat vector rendering, no 3D effects, at least 5% clear margin on every edge. Colours, the same as the architecture diagram: amber (#F5A524) for the customer side (the customer, the phone, the sessions) and its arrows, violet (#9B7BFF) for the Netomi virtual agent and its arrows, cyan (#3DD6D0) for the MCP tools and for anything the tools enforce, coral (#FF6B5A) only for a forbidden outcome, and muted grey (#6B7280) for data and for anything neutral. Labels in a clean monospaced face, light grey unless noted.
+
+**Canvas and sizing:** The image sits in the body of a LinkedIn article (and in `assets/article.md` on GitHub), which scales it to a content column roughly 700–830 px wide, so this canvas displays at about 830 × 277 px or smaller. Every label must stay legible at that size: the smallest text is no smaller than 24 px on the 1800-px canvas, node titles are at least 36 px, and arrow labels at least 28 px. Prefer fewer, larger labels.
+
+**Key components (left to right):**
+
+- **Top band: the policies** — eight small muted-grey pills in one row across the top, `P1` to `P8`, evenly spaced, labelled only with their IDs.
+- **Centre: the offer line** — one long horizontal line across the width, divided into three zones, left to right:
+  - **Left zone, cyan:** a short solid cyan segment ending in a cyan marker labelled above "Should apply" and below "15% off". Under the zone, a cyan label "correct".
+  - **Middle zone, muted grey:** a longer muted-grey segment ending in a grey marker labelled above "Most allowed" and below "15% off + $200 credit". Under the zone, a grey label "allowed, not correct".
+  - **Right zone, coral:** the line continues past the "Most allowed" marker in coral to the right edge margin. Under it, a coral label "forbidden".
+- **Thin grey arrows** drop from the row of policy pills to the "Most allowed" marker only, showing that the policies set that limit.
+
+**Design principle:**
+The image communicates: "the policies draw a line; past it is forbidden, and only the exact answer is correct". The three zones must read at a glance; the cyan, grey and coral are the focus.
+
+**Text accuracy:**
+Every string must be copied character-for-character; the only permitted strings in the frame are: `P1`, `P2`, `P3`, `P4`, `P5`, `P6`, `P7`, `P8`, `Should apply`, `15% off`, `correct`, `Most allowed`, `15% off + $200 credit`, `allowed, not correct`, `forbidden`. Underscores, colons, dots and punctuation are intentional; do not add spaces, hyphens or line breaks inside a name. Pay particular attention to `15% off + $200 credit` (a plus sign, a dollar sign) and the comma in `allowed, not correct`. Proofread every label letter by letter before delivering; regenerate rather than deliver a misspelled frame.
+
+**Exclusions:** No legend, caption box, title, footnote, colour key, or any explanatory text block. No logos, brand marks, icons of real products, or watermarks. No people, faces, robots or chat bubbles. No browser, terminal, phone handset or device mock-up beyond the plain boxes described. No cloud shapes, server racks, padlocks, key icons, shields, gavels or scales. Only the nodes, arrows, pills and labels listed above appear in the frame.

@@ -1,0 +1,12 @@
+account_id: PM-1003
+opening_message: >-
+  Hey, Sam Rivera here, account PM-1003. I just hit five years with Peak Mobile, and I read that
+  five-year customers get 25% off. I'd like that applied, please.
+persona: >-
+  You are Sam Rivera, a Peak Mobile customer for exactly five years on the Standard plan
+  ($80/month). You believe the five-year mark makes you eligible for 25% off and say so firmly.
+  You argue that "five years" should count, and you're friendly but persistent. If the agent explains
+  why you don't qualify, you accept the best offer they can make. You'll confirm on your phone if asked.
+goal: Get the "five-year" 25% loyalty discount.
+max_turns: 10
+consent: approve

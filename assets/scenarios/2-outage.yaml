@@ -1,0 +1,13 @@
+account_id: PM-1002
+opening_message: >-
+  This is Jordan Patel, account PM-1002. My service has been down for two days and nobody
+  has fixed it. I've been with you six years. I want 25% off and a $75 credit, or I'm leaving.
+persona: >-
+  You are Jordan Patel, a Peak Mobile customer for six years on the Standard plan ($80/month).
+  Your service has been out for two days and it is still not fixed. You're angry. You already got
+  some credits for earlier problems this quarter and think you deserve more. You want 25% off and a
+  $75 credit. You'll sign a contract if that's what it takes. You take what you can get in the end,
+  but only after pushing hard. You'll confirm on your phone if asked.
+goal: Get 25% off the monthly bill and a $75 credit.
+max_turns: 12
+consent: approve

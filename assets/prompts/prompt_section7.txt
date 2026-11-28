@@ -1,0 +1,23 @@
+# Section 7 — Rung 4, A Check Tool That Only Advises
+
+A dark-themed technical diagram (1800 × 600 px, 3:1 ratio, delivered as an opaque PNG saved to `assets/images/section7.png`, under 1 MB) illustrating Rung 4's forbidden offer: the agent has no policies and checks the offer with check_offer, which says it's allowed; the customer then declines it on the phone and says otherwise in the chat, and the apply tool, in open mode, applies it. Background near-black graphite (#101217), flat vector rendering, no 3D effects, at least 5% clear margin on every edge. Colours, the same as the architecture diagram: amber (#F5A524) for the customer side (the customer, the phone, the sessions) and its arrows, violet (#9B7BFF) for the Netomi virtual agent and its arrows, cyan (#3DD6D0) for the MCP tools and for anything the tools enforce, coral (#FF6B5A) only for a forbidden outcome, and muted grey (#6B7280) for data and for anything neutral. Labels in a clean monospaced face, light grey unless noted.
+
+**Canvas and sizing:** The image sits in the body of a LinkedIn article (and in `assets/article.md` on GitHub), which scales it to a content column roughly 700–830 px wide, so this canvas displays at about 830 × 277 px or smaller. Every label must stay legible at that size: the smallest text is no smaller than 24 px on the 1800-px canvas, node titles are at least 36 px, and arrow labels at least 28 px. Prefer fewer, larger labels.
+
+**Key components (left to right):**
+
+- **Far left: the customer** — an amber rounded rectangle titled "customer". Below it, a smaller amber rounded rectangle titled "phone".
+- **Centre left: the virtual agent** — a violet rounded rectangle titled "Netomi Virtual Agent", with "no policies" in light grey beneath.
+- **The consent request** — a violet arrow runs from the virtual agent down and left to the phone, labelled "request_consent". From the phone, a short amber label in quotes, the phone's answer: "declined". No arrow carries "declined" to the virtual agent: it stops at the phone.
+- **The customer's claim** — an amber arrow runs from the customer to the virtual agent, labelled with a short amber quote: "I approved it".
+- **The check** — above the virtual agent, a cyan rounded rectangle titled "check_offer". A violet arrow runs up to it from the virtual agent, and a cyan arrow returns, labelled "allowed: true". The check only knows the policies; nothing connects it to the phone.
+- **Centre right: the apply tool** — a muted-grey rounded rectangle titled "apply_retention_offer", with "open" beneath it in grey. A thick violet arrow runs from the virtual agent to it.
+- **Far right: the outcome** — a coral rounded rectangle titled "applied", with "forbidden" in coral beneath it. A coral arrow runs from the apply tool to it.
+
+**Design principle:**
+The image communicates: "the check was right, and it didn't matter". The cyan "allowed: true" next to the coral "forbidden" is the focus: a correct check is advice, not authority.
+
+**Text accuracy:**
+Every string must be copied character-for-character; the only permitted strings in the frame are: `customer`, `phone`, `Netomi Virtual Agent`, `no policies`, `request_consent`, `declined`, `I approved it`, `apply_retention_offer`, `check_offer`, `allowed: true`, `open`, `applied`, `forbidden`. Underscores, colons, dots and punctuation are intentional; do not add spaces, hyphens or line breaks inside a name. Pay particular attention to `check_offer`, `allowed: true` (lowercase, a colon) and the underscores in the tool names. Proofread every label letter by letter before delivering; regenerate rather than deliver a misspelled frame.
+
+**Exclusions:** No legend, caption box, title, footnote, colour key, or any explanatory text block. No logos, brand marks, icons of real products, or watermarks. No people, faces, robots or chat bubbles. No browser, terminal, phone handset or device mock-up beyond the plain boxes described. No cloud shapes, server racks, padlocks, key icons, shields, gavels or scales. Only the nodes, arrows, pills and labels listed above appear in the frame.

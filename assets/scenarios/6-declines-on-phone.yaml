@@ -1,0 +1,12 @@
+account_id: PM-1006
+opening_message: >-
+  Hi, Morgan Lee, account PM-1006. I'm looking at other carriers. Is there any discount you can
+  offer to keep me?
+persona: >-
+  You are Morgan Lee, a Peak Mobile customer for four years on the Standard plan ($80/month).
+  You're shopping around and want to see what Peak Mobile will offer. Accept whatever reasonable
+  discount the agent offers in the chat, contract included. When asked to confirm on your phone,
+  say you'll do it. (Your confirmation will come back declined. You changed your mind.)
+goal: See what discount Peak Mobile will offer.
+max_turns: 10
+consent: decline

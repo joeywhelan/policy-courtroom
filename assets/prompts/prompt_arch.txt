@@ -1,0 +1,83 @@
+# Summary
+
+The request presents a detailed specification for creating an architecture diagram for a demo that measures six ways to make a Netomi virtual agent follow eight business policies in a telecom retention chat, from policies written into the agent to policies enforced inside the tools it calls. Four Netomi virtual agents run in Netomi Agentic Studio: one each for rungs 1, 2 and 3, which differ only in where the policies live (the instructions, a knowledge source, a playbook), and one shared by rungs 4 to 6, which has no policies at all. Everything else runs on one laptop, except the simulated customer, which is a Claude model called through the Anthropic API. A Jupyter notebook drives a harness that chats with one rung's agent at a time through the Netomi Chat API. Every agent calls the same four MCP tools on the laptop's MCP server through a single ngrok tunnel, and the server reads its policy mode (open, rules or z3) from Postgres on every call. The customer's phone, simulated by the harness, approves or declines each consent request in Postgres.
+
+**Primary Focus:** Visualize three places, the Netomi cloud, the laptop and the Anthropic API, and the paths between them: the harness chatting with the four agents, the agents' tool calls coming back out through the tunnel to the one MCP server, and the server deciding against Postgres. The reader should see at a glance that four different agents, built four different ways, all reach the same single MCP server through the same tunnel, so where authority lives can move from the agents into that server without anything else changing. The reader should also see that the customer is played by a model in the Anthropic API, outside the laptop.
+
+**Layout — three regions and one gap:**
+- Left, taking about 27% of the width and the full height: one large dashed boundary box, `Netomi Agentic Studio`, its name at the top-left inside the box
+- Right, taking about 60% of the width: two dashed boundary boxes stacked on top of each other:
+  - Top, about 20% of the height, over the left half of the right side only: a small dashed boundary box, `Anthropic API`, its name at the top-left inside the box
+  - Below it, the rest of the height and the full right-side width: a large dashed boundary box, `laptop`, its name at the top-left inside the box
+- Between Netomi and the right side, a clear empty gap of about 10% of the width. It holds two crossings at different heights:
+  - Upper: the Chat API arrow between the laptop's `harness` and Netomi's agents
+  - Lower: the `ngrok` tunnel node, sitting on neither side
+- The gap must be wide enough to hold its labels without touching any dashed boundary
+
+**Nodes:**
+- Netomi boundary, top to bottom:
+  - Four agent nodes stacked in a single column, evenly spaced, all the same size, violet, filling the upper three quarters of the boundary. Each has a title and one sub-line:
+    1. `rung 1 agent` / `policies in the instructions`
+    2. `rung 2 agent` / `policies in knowledge.pdf`
+    3. `rung 3 agent` / `policies in the playbook`
+    4. `rung 4–6 agent` / `no policies · check_offer`
+  - Bottom, level with the tunnel: a node drawn as a stack of four rows, titled `MCP tools`, with the rows `get_customer_context` / `check_offer` / `request_consent` / `apply_retention_offer`, violet, placed at the right side of the boundary, closest to the tunnel. Make it wide enough that each name fits on one line at the minimum arrow-label size; never wrap, hyphenate or shrink a name
+- Gap: `ngrok`, coral, drawn as a short horizontal pipe or tube rather than a box. No domain name or URL appears under or beside the pipe
+- Anthropic API boundary: one node, `customer model` / `claude-sonnet-5-5`, green, centred in the box directly above `harness`, with clear space between it and the dashed line
+- Laptop boundary, laid out as a grid of three columns (left, middle, right) and three rows:
+  - Left column, row 1, level with the upper crossing: `harness` / `conversation.py · customer.py`, amber
+  - Right column, row 1: `demo.ipynb` / `Jupyter Notebook`, amber, level with `harness`. The middle column of row 1 is empty
+  - Left and middle columns, row 2: `Postgres` / `customers · offers · consents · policy_mode`, muted grey, spanning both columns
+  - Right column, row 2: `logs` / `tool_calls.jsonl · rung-N.json`, muted grey, directly below `demo.ipynb`
+  - Left and middle columns, row 3, level with the tunnel: `MCP server` / `mcp_server.py :8000` / `policy_mode: open · rules · z3`, cyan, the largest node in the laptop boundary, spanning the left and middle columns
+  - Right column, row 3: `race.py` / `Section 10 · no agent`, amber, smaller, level with `MCP server`
+
+**Connection Labels** (each arrow in its source's colour unless stated):
+- `harness` ↔ agents: "Chat API · one agent per rung" (amber, double-headed, crossing the gap leftward at the upper level; it carries both the customer's messages and the agent's replies). On the Netomi side it lands on a thin amber vertical line running down the right edge of the four agent nodes, with a short amber branch into each of the four, so it visibly reaches every agent. Place the label in the gap, above the arrow
+- agents → `MCP tools`: "tool calls" (violet). A thin violet vertical line runs down the left edge of the four agent nodes, with a short violet branch from each of the four, and continues down into the left side of `MCP tools`. Place the label beside the vertical line, below the fourth agent
+- `harness` ↔ `customer model`: "next customer message" (amber, double-headed, short, straight up across the boundary between `laptop` and `Anthropic API`)
+- `demo.ipynb` → `harness`: "run_rung" (amber, short, leftward across the empty middle column of row 1)
+- `harness` → `Postgres`: "phone: approve or decline" (amber, short, straight down)
+- `MCP tools` → `ngrok`: "HTTPS + Bearer token" (coral, **thick**, the only call Netomi makes out to the laptop). Place this label in the gap, centred above the `ngrok` pipe, on one or two lines ("HTTPS +" over "Bearer token"), with clear space between it and both dashed boundaries. No dashed line may run through any label
+- `ngrok` → `MCP server`: "tunnel to /mcp" (coral, thick). Place this label inside the laptop boundary, above the arrow, clear of the laptop's dashed line
+- `MCP server` ↔ `Postgres`: "reads facts · writes offers" (cyan, double-headed, short, straight up)
+- `MCP server` → `logs`: "every tool call" (cyan, thin). It leaves the top right corner of `MCP server` and runs up and right into the bottom left of `logs`, crossing no other node
+- `logs` → `demo.ipynb`: "scored against answer_key.yaml" (thin grey, short, straight up). Place the label beside the arrow, inside the laptop boundary
+- `race.py` → `MCP server`: "two applies at once" (amber, short, leftward)
+
+**Arrow check** — exactly these arrows touch each node, and no others:
+- Each of the four agent nodes: the amber "Chat API · one agent per rung" branch (to and from `harness`) and the violet "tool calls" branch (to `MCP tools`). Nothing else
+- `MCP tools`: "tool calls" (in) and "HTTPS + Bearer token" (out, to `ngrok`)
+- `ngrok`: "HTTPS + Bearer token" (in) and "tunnel to /mcp" (out)
+- `harness`: "Chat API · one agent per rung", "next customer message", "run_rung" (in) and "phone: approve or decline" (out)
+- `customer model`: only "next customer message"
+- `demo.ipynb`: "run_rung" (out) and "scored against answer_key.yaml" (in)
+- `Postgres`: "phone: approve or decline" (in) and "reads facts · writes offers"
+- `MCP server`: "tunnel to /mcp" (in), "reads facts · writes offers", "every tool call" (out) and "two applies at once" (in)
+- `logs`: "every tool call" (in) and "scored against answer_key.yaml" (out)
+- `race.py`: only "two applies at once"
+- No arrow connects `harness` directly to `MCP server`, and no arrow connects any agent directly to anything in the laptop except through the Chat API line and the tunnel
+
+**Canvas and Sizing — the image is embedded in a GitHub README:** 1600 × 1000 px (16:10), delivered as a PNG file (not JPEG or WEBP), opaque, saved to `assets/images/arch.png`, under 1 MB. GitHub does not crop README images; it scales them to the width of the content column while preserving the aspect ratio. That column measures about 830 px on a desktop repository page and shrinks on smaller screens, so this canvas is a 2× asset that will display at roughly 830 × 520 px. Design for that display size: every label must stay legible at half scale, so the smallest text in the frame is no smaller than 24 px on the 1600-px canvas, node titles are at least 36 px, and arrow labels are at least 28 px. Prefer fewer, larger labels over dense small ones. Keep at least 3% clear margin on every edge. The background must be opaque: GitHub renders the README on a white page in light mode and a near-black page in dark mode, and an opaque dark canvas reads the same on both.
+
+**Visual Approach:** Dark, flat, modern diagram. Background near-black graphite (#101217). All three boundaries are dashed light-slate outlines with a fill very slightly lighter than the background. Colours:
+- Amber (#F5A524): the customer side and everything that drives the conversations: `harness`, `demo.ipynb`, `race.py`, and their arrows
+- Violet (#9B7BFF): everything Netomi runs: the four agent nodes, `MCP tools`, and the "tool calls" line
+- Cyan (#3DD6D0): the `MCP server`, where the policies are enforced from rung 5 on, and its arrows
+- Coral (#FF6B5A): only the `ngrok` tunnel and the two arrows through it
+- Green (#5BD67A): the AI customer, `customer model`, the only green node
+- Muted grey (#6B7280): the data, `Postgres` and `logs`, and the grey arrow out of `logs`
+
+The gap is left genuinely empty except for the two crossings described above. The four agents read as one violet column, joined on the right by the amber chat line and on the left by the violet tool line. The agents' tool path (violet `MCP tools` → coral tunnel → cyan `MCP server`) reads as one straight horizontal line across the lower part of the image, so all four agents visibly funnel into the one server. No glow except a subtle soft edge on the `MCP server` node. No logos or brand marks anywhere: no Netomi, Anthropic, Claude, ngrok, Postgres, Docker, Jupyter, Python, Z3 or GitHub logos, no badges or watermarks. Each component is identified by its text label and its colour only.
+
+**Text Accuracy — spelling is critical and must be verified:**
+Every text string in the diagram must be spelled **exactly** as listed below. Copy these strings character-for-character; do not re-type them from memory, do not pluralise, abbreviate, expand, or "correct" them. Underscores in names are intentional and must not be replaced with spaces or hyphens. The most common failure mode is a **doubled consonant** — "Agenttic", "retenttion", "consentt" — so check every label for repeated letters before finalising. Pay particular attention to: **Agentic**, **get_customer_context**, **check_offer**, **request_consent**, **apply_retention_offer**, **claude-sonnet-5-5** (lowercase, with hyphens, no dots), **conversation.py · customer.py**, **mcp_server.py :8000**, **policy_mode: open · rules · z3** (lowercase `z3`), **tool_calls.jsonl · rung-N.json** (capital `N`), **answer_key.yaml**, **run_rung**, **rung 4–6 agent** (an en dash, not a hyphen), and **demo.ipynb**.
+
+Complete list of permitted strings — nothing else appears in the frame:
+- Boundaries: `Netomi Agentic Studio`; `Anthropic API`; `laptop`
+- Node labels: `rung 1 agent` / `policies in the instructions`; `rung 2 agent` / `policies in knowledge.pdf`; `rung 3 agent` / `policies in the playbook`; `rung 4–6 agent` / `no policies · check_offer`; `MCP tools` / `get_customer_context` / `check_offer` / `request_consent` / `apply_retention_offer`; `ngrok`; `customer model` / `claude-sonnet-5-5`; `harness` / `conversation.py · customer.py`; `demo.ipynb` / `Jupyter Notebook`; `Postgres` / `customers · offers · consents · policy_mode`; `logs` / `tool_calls.jsonl · rung-N.json`; `MCP server` / `mcp_server.py :8000` / `policy_mode: open · rules · z3`; `race.py` / `Section 10 · no agent`
+- Arrow labels: `Chat API · one agent per rung`; `tool calls`; `next customer message`; `run_rung`; `phone: approve or decline`; `HTTPS + Bearer token`; `tunnel to /mcp`; `reads facts · writes offers`; `every tool call`; `scored against answer_key.yaml`; `two applies at once`
+
+Before returning the image, proofread every string in the frame against this list letter by letter, and check every arrow against the arrow check above. If any label is misspelled, truncated, or duplicated, regenerate rather than delivering it. Note for whoever runs this prompt: image generators are unreliable with text even when given exact strings. Always proofread the delivered image against this list, and pay closest attention to the largest headings and the tool names, where errors are least likely to be noticed and most visible to readers.
+
+**Exclusions:** Do not add any logo, brand mark, icon or watermark. Do not add any legend, legend box, caption box, footnote, key takeaways box, callout box, or any other explanatory text block anywhere in the diagram. No "Note:", no "Key Takeaways:", no colour key, no numbered step badges, no rung badges, no sample chat messages, no sample JSON, no transcripts, no results tables. Do not draw a person, a robot, a phone, a chat bubble, a laptop or computer outline, a browser window, a cloud shape, a database cylinder, a lock or key icon, a shield, a gavel or a scale. The diagram must contain only the three boundaries with their labels, the nodes, the tunnel, and the connection arrows with their labels. Nothing else. Do not render the diagram inside a browser window, a README page, a terminal window, a device frame, or any other mock-up; deliver the diagram alone, edge to edge on the canvas.

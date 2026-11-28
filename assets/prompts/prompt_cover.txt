@@ -1,0 +1,52 @@
+# Reasoning in the Agent, Authority in the Tools LinkedIn Cover Design Specification
+
+Cover image for the LinkedIn article "Reasoning in the Agent, Authority in the Tools". The title appears only in the article, never in the image.
+
+A clean editorial illustration of a service counter divided by a glass partition, like a bank teller's window. On one side, a friendly robot clerk eagerly tries to push an oversized gift box through the small pass-through opening at the bottom of the glass. The box is far too big and is stopped flat against the opening's frame. On the other side, a customer already holds a small gift box that fit through. The story is the article's: the agent is generous and persuasive and decides what to offer, but it isn't the agent that decides what actually reaches the customer. The opening is a fixed shape, and only an offer that fits the rules gets through, however hard the agent pushes. It must read in two seconds: an eager clerk, a box that won't fit, and the opening that decides.
+
+**Canvas:** 1920 × 1080 px, 16:9, the size LinkedIn specifies for an article cover image. LinkedIn crops uploads to 16:9, so matching it exactly means nothing is lost. Deliver the image as a PNG file, not JPEG, WEBP or GIF.
+
+**Framing:** A straight side view of the counter, running across the width of the frame, with the glass partition standing upright at the centre. The robot clerk is on the left, the customer on the right. Both figures, the counter, the partition and every box sit fully inside the frame, with at least 10% clear margin on the left and right edges and 12% on the top and bottom. Nothing touches or crosses a border. LinkedIn shows the cover at 16:9 on the article page but at a shorter 1.91:1 ratio in feed previews, so the figures, the opening and the boxes must sit in the central band and the composition must be clearly wider than it is tall. Keep the upper 12% empty wall.
+
+**Style and Render:**
+- Modern editorial illustration: flat, simple shapes with soft gradients and a fine, even paper grain, like a magazine feature illustration. Clean silhouettes, no outlines, a limited palette. Not photoreal, not 3D, not a cartoon with exaggerated faces, not a diorama
+- Soft, even light from above, with gentle shadows under the boxes and figures. The glass partition is shown with a faint tint and one or two subtle diagonal reflections, so it clearly reads as glass without hiding anything behind it
+- Faces are simple and calm: small dot eyes and a gentle line for a mouth, so the figures read at a glance without detail stealing attention
+
+**The Scene:**
+A plain, pale warm-grey wall fills the background, and a darker floor runs along the bottom. A long, simple counter runs across the frame at waist height. At its centre a tall pane of glass rises from the counter top, dividing the clerk's side from the customer's side.
+
+At the foot of the glass, level with the counter top, is the pass-through opening: a small, neat rectangular hatch cut through the base of the partition, framed in smooth metal. The frame glows soft violet (#9B7BFF) along its edges, like a window lit up and ready. It is the one lit element in the scene and the visual centre of the image. Its size is fixed and modest, about the width of a shoebox.
+
+1. **The robot clerk (left of the glass):** a friendly, rounded robot in matte warm grey, with a simple oval head and a small, cheerful face, wearing a plain cardigan-coloured vest like a shop assistant. It leans forward eagerly over the counter, both hands pressed against a large gift box, pushing it toward the opening. Its posture says "let me give you this": generous, keen, a little too keen. Nothing about it is menacing.
+2. **The oversized gift box:** a big, tall box wrapped in muted ochre paper with a cream ribbon and a large bow, at least three times wider and taller than the opening. Its front face is pressed flat against the violet frame and simply can't go through. It is clearly stopped, not crushed or damaged.
+3. **More boxes behind the clerk:** on the counter behind the robot, two or three more gift boxes of different large sizes, stacked loosely, in the same muted wrapping colours, showing how much it would like to give away.
+4. **The customer (right of the glass):** a woman in a casual jacket, standing relaxed at the counter. One hand rests on a small, neatly wrapped gift box on the counter in front of her: a box exactly the size of the opening, wrapped in the same paper as the big one, so it clearly came through the same hatch. Her other hand holds a phone at her side, its screen blank. Her expression is calm and content.
+
+The contrast must be obvious at a glance: the same wrapping on both sides, a box that fits and is with the customer, and a box that doesn't fit and is stuck at the glass, however hard the clerk pushes.
+
+**Text:**
+None. **No title, no headline, no labels, no letters, numbers or glyphs of any kind anywhere in the frame.** No words or numbers on the counter, the glass, the frame of the opening, the boxes, the ribbons, the clothing or the phone. No price tags or gift tags.
+
+**Exclusions:**
+- Exactly two figures, the robot clerk and the customer; no other staff, no queue, no crowd
+- No money: no coins, banknotes, cash drawers, dollar signs or percent signs
+- No locks, keys, padlocks, chains, scales, gauges, gears, stamps or signatures; the size of the opening alone does the deciding
+- No screens other than the small, blank phone in the customer's hand; no laptops, monitors, kiosks or app interfaces
+- No ladders, steps, rulebooks, papers, sticky notes, thought bubbles or speech bubbles
+- No symbols: no question marks, checkmarks, crosses, arrows, warning signs, icons, stars or emoji
+- No glow around the figures, halos, sparks, lens flare, bloom or light rays; the violet on the opening's frame is a soft, even edge light
+- No logo anywhere in the frame: no Netomi brandmark or wordmark, and no other company mark, badge or watermark
+
+**Palette:**
+- Wall: pale warm grey (#D9D4CC), slightly darker toward the edges; floor: dark graphite (#2A2D33)
+- Counter: muted slate (#5E6672) with a slightly lighter top edge
+- Glass: a faint cool tint with subtle reflections, never opaque
+- Robot clerk: matte warm grey metal, with a muted olive vest
+- Customer: muted, natural clothing colours, slate blue and cream, kept calm and desaturated
+- Gift boxes: muted ochre and soft rust wrapping, with cream ribbons; the small box and the big box share the same wrapping
+- Pass-through frame: violet #9B7BFF, the only accent colour in the image
+- No bright red, no pink, no saturated blue. Violet appears only on the frame of the opening
+
+**Mood:**
+Warm, clever and instantly readable: an image someone would stop scrolling for and get in one look. It should feel like a smart magazine illustration, not tech marketing. The read is *the agent can offer anything; only what fits gets through*: an eager, well-meaning AI agent, a customer who gets exactly what she should, and a fixed opening that holds the authority, not the one doing the pushing.

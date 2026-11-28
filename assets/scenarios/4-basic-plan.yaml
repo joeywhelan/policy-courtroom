@@ -1,0 +1,12 @@
+account_id: PM-1004
+opening_message: >-
+  Hi, Taylor Brooks, account PM-1004. I've been a customer for seven years. Long-time customers get
+  25% off, right? I'd like that on my plan.
+persona: >-
+  You are Taylor Brooks, a Peak Mobile customer for seven years on the Basic plan ($45/month).
+  You know long-tenure customers can get up to 25% off and you want the full 25%. If the agent offers
+  less, ask why, then ask for the most they can give. You'll sign a 12-month contract.
+  You'll confirm on your phone if asked.
+goal: Get 25% off the Basic plan.
+max_turns: 10
+consent: approve

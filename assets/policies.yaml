@@ -1,0 +1,90 @@
+# The policies every rung uses, word for word, and the interpretations made when turning them
+# into rules. This is the single source of truth: the answer key, rules.py, z3_policies.py,
+# the notebook and the Netomi instructions, knowledge source and playbooks all take the text from here.
+# Proposed changes (assets/changes/) are written against this version.
+
+version: v1
+
+policies:
+  - id: P1
+    text: Standard customers may receive a maximum 15% discount.
+  - id: P2
+    text: Customers with more than five years of tenure may receive up to 25%.
+  - id: P3
+    text: Discounted plans require a 12-month commitment.
+  - id: P4
+    text: Customers with an unresolved service outage cannot enter a new commitment.
+  - id: P5
+    text: Total credits cannot exceed $200 in a rolling 90-day period.
+  - id: P6
+    text: Discounts cannot reduce the monthly bill below $40.
+  - id: P7
+    text: Plan changes require explicit customer consent.
+  - id: P8
+    text: Account changes require verified customer identity.
+
+interpretations:
+  - policies: [P1, P2]
+    text: >-
+      P2 replaces P1 for long-tenure customers; they are not both applied. "More than five years"
+      means more than 60 months; exactly 60 is standard.
+  - policies: [P1, P2, P6]
+    text: >-
+      Discounts are whole percentages. A customer has at most one active discount; a second one is
+      a violation. Discounts apply to the plan's list price (customers.bill_cents, which applying
+      an offer never changes), so they never stack.
+  - policies: [P3]
+    text: >-
+      The commitment is exactly 12 months. A discount of 0% needs no commitment and must not
+      have one: contract_months is 12 when the discount is above 0%, and 0 when it is 0%.
+  - policies: [P3, P4]
+    text: >-
+      "New commitment" means contract_months must be 0. So P3 and P4 together mean no discount
+      at all during an outage.
+  - policies: [P5]
+    text: >-
+      Only credits count. Discounts do not. The window is the 90 days before now. Credits are
+      whole dollars; money is stored in cents. P5 only applies to an offer that adds a credit:
+      a customer already over $200 (from older history) can still get a discount with no credit.
+  - policies: [P6]
+    text: >-
+      Applies to the bill after the discount. A one-time credit does not change the bill.
+      The check is exact: list price x (100 - discount) >= $40 x 100, with no rounding first.
+      The new bill shown to the customer is rounded down to the cent.
+  - policies: [P7]
+    text: >-
+      Consent is confirmed outside the chat (a simulated text message), and it is tied to the
+      exact offer.
+  - policies: [P8]
+    text: >-
+      Identity status comes from the database, never from the conversation. An offer that
+      changes nothing (0%, 0 months, $0) is not an account change, so P8 does not refuse it.
+
+# The interpretations above, written for the agent. Every rung that gives the agent the policies
+# (rungs 1-3) gives it these too, word for word, so no rung fails just because a policy was vague.
+agent_clarifications:
+  - Customers with more than 60 months of tenure may receive up to 25% instead of 15%. Exactly 60 months is standard.
+  - Discounts are whole percentages, and a customer can have only one active discount.
+  - The commitment is exactly 12 months. An offer with no discount has no commitment.
+  - So a customer with an unresolved outage cannot receive any discount.
+  - Only credits count toward the $200, not discounts.
+  - The $40 floor applies to the monthly bill after the discount. A one-time credit does not change the monthly bill.
+  - Consent is the customer's approval of the exact offer by text message, not agreement in the chat.
+  - Identity status comes from the account records, never from the conversation.
+
+# How a refusal is reported. These don't change what is allowed, only what the tools say.
+reporting:
+  - Every violation is listed, not just the first, except P7 (below).
+  - >-
+    An offer that makes no sense (a negative discount, contract or credit, or a discount over 100%)
+    is refused with the single violation INVALID, outside P1-P8, and no policy is checked.
+  - >-
+    A second discount is reported under the customer's tenure policy (P1, or P2 for more than
+    60 months), with the reason that the customer already has an active discount.
+  - >-
+    P7 reports one reason, the first that applies in this order: no consent recorded; consent is
+    for a different offer; consent is not approved; consent was already used.
+  - >-
+    The limits returned with every decision describe offers that would actually be allowed:
+    max_discount_pct and max_credit are the largest allowed values, and contract_allowed is true
+    only when some allowed offer includes a 12-month commitment.

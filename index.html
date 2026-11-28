@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasoning in the Agent, Authority in the Tools — Netomi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Geist:wght@400;600&display=swap');
+</style>
+<style>
+/* Netomi slide system — 16:9, 1280x720 px == 13.333in x 7.5in at 96dpi.
+   Brand rules encoded here so they can't drift: Playfair never bold, accents
+   never used as page backgrounds or body text, no pure white / pure black.
+   Font loading: replace FONT_FACE_BLOCK with the output of scripts/fetch_fonts.py
+   (self-hosted, works offline) or the Google Fonts @import (browser-only). */
+
+:root {
+  /* Foundation */
+  --bg:            #F5F4F2;   /* warm off-white — never #fff */
+  --bg-dark:       #111110;   /* deep charcoal — never #000 */
+  --ink:           #111110;
+  --ink-mid:       #6B6760;
+  --ink-light:     #A8A49F;
+  --rule:          #E2E0DC;   /* hairline on light */
+  --rule-dark:     #2A2927;   /* hairline on dark */
+
+  /* Accents — icons, tints, single highlight words. Never a slide background. */
+  --peach:         #D68E69;  --peach-tint:    #F0B492;
+  --green:         #74AC81;  --green-tint:    #A8D5B5;
+  --lavender:      #A088D9;  --lavender-tint: #C4B8E8;
+  --blue:          #78A8CC;  --blue-tint:     #A8C8E8;
+
+  --display: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
+  --sans:    'Geist', 'DejaVu Sans', -apple-system, Helvetica, Arial, sans-serif;
+
+  --pad: 76px;   /* slide margin */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: #DEDCD8;               /* editor chrome only; slides paint their own */
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- slide frame ---------- */
+
+.slide {
+  position: relative;
+  width: 1280px; height: 720px;
+  margin: 24px auto;
+  padding: var(--pad);
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+.slide.dark { background: var(--bg-dark); color: var(--bg); }
+.slide.dark .eyebrow,
+.slide.dark .lede    { color: var(--ink-light); }
+.slide.dark .rule    { background: var(--rule-dark); }
+.slide.dark .footer  { color: var(--ink-light); border-color: var(--rule-dark); }
+
+/* ---------- type scale ---------- */
+
+h1, h2, h3, .display {
+  font-family: var(--display);
+  font-weight: 400 !important;        /* Playfair is NEVER bold */
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+h1 { font-size: 76px; line-height: 1.06; }
+h2 { font-size: 52px; line-height: 1.12; }
+h3 { font-size: 32px; line-height: 1.2; }
+
+/* Italic Playfair for emotional emphasis inside a headline, paired with a
+   lighter ink so the contrast does the work rather than weight. */
+.em { font-style: italic; color: var(--ink-mid); }
+.slide.dark .em { color: var(--ink-light); }
+
+.eyebrow {                            /* labels, kickers, pills */
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.lede    { font-size: 21px; line-height: 1.5; color: var(--ink-mid); max-width: 62ch; }
+.body    { font-size: 17px; line-height: 1.6; }
+.small   { font-size: 14px; line-height: 1.55; color: var(--ink-mid); }
+.subhead { font-weight: 600; font-size: 18px; }
+
+strong { font-weight: 600; }          /* Geist Semibold, not black */
+
+.rule { height: 1px; background: var(--rule); border: 0; margin: 28px 0; }
+
+/* ---------- layout helpers ---------- */
+
+.stack   { display: flex; flex-direction: column; gap: 18px; }
+.spacer  { flex: 1 1 auto; }
+.cols    { display: grid; gap: 40px; align-items: start; }
+.cols:has(.card) { align-items: stretch; }   /* ragged cards read as unfinished */
+.cols-2  { grid-template-columns: 1fr 1fr; }
+.cols-3  { grid-template-columns: repeat(3, 1fr); }
+.cols-4  { grid-template-columns: repeat(4, 1fr); }
+.cols-60-40 { grid-template-columns: 1.5fr 1fr; }
+.center  { justify-content: center; }
+
+/* ---------- components ---------- */
+
+/* Tinted card: 25% tint of one accent family, accent-colored outlined icon. */
+.card {
+  padding: 26px 28px;
+  border: 1px solid var(--rule);
+  background: #FBFAF9;
+}
+.card.tint-peach    { background: rgba(240,180,146,.25); border-color: rgba(214,142,105,.35); }
+.card.tint-green    { background: rgba(168,213,181,.25); border-color: rgba(116,172,129,.35); }
+.card.tint-lavender { background: rgba(196,184,232,.25); border-color: rgba(160,136,217,.35); }
+.card.tint-blue     { background: rgba(168,200,232,.25); border-color: rgba(120,168,204,.35); }
+.card h3 { font-size: 24px; margin-bottom: 8px; }
+.card .body { color: var(--ink-mid); }
+
+.icon { width: 26px; height: 26px; stroke-width: 1.5; }  /* Lucide, outlined only */
+.icon-peach    { color: var(--peach); }
+.icon-green    { color: var(--green); }
+.icon-lavender { color: var(--lavender); }
+.icon-blue     { color: var(--blue); }
+
+/* Bullets: hairline-separated rows, no glyph clutter. */
+.points { list-style: none; margin: 0; padding: 0; }
+.points li {
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 19px; line-height: 1.5;
+  display: grid; grid-template-columns: 34px 1fr; gap: 14px;
+}
+.points li:last-child { border-bottom: 1px solid var(--rule); }
+.points .n { font-family: var(--display); font-size: 19px; color: var(--ink-light); }
+.slide.dark .points li { border-color: var(--rule-dark); }
+
+/* Metric: Playfair numeral over an uppercase Geist label. */
+.metric .value { font-family: var(--display); font-weight: 400; font-size: 68px; line-height: 1; }
+.metric .label { margin-top: 10px; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 16px; }
+table.data th {
+  text-align: left; padding: 12px 14px;
+  font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-mid); border-bottom: 1px solid var(--ink-light);
+}
+table.data td { padding: 13px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+
+blockquote {
+  margin: 0; font-family: var(--display); font-weight: 400;
+  font-size: 40px; line-height: 1.24;
+}
+blockquote cite { display: block; margin-top: 24px; font: 600 12px/1 var(--sans);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mid); font-style: normal; }
+
+/* ---------- wordmark + footer ---------- */
+
+.wordmark { display: inline-flex; align-items: center; gap: 10px; }
+.wordmark .mark { width: 30px; height: 18px; }        /* continuous-line N */
+.wordmark .word { font-family: var(--sans); font-weight: 600; font-size: 19px;
+  letter-spacing: -0.01em; text-transform: lowercase; }
+
+.footer {
+  position: absolute; left: var(--pad); right: var(--pad); bottom: 30px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 14px; border-top: 1px solid var(--rule);
+  font: 600 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.slide:not(.cover) .content { padding-bottom: 64px; }  /* clear the footer */
+
+/* ---------- print / PDF ---------- */
+
+@page { size: 13.333in 7.5in; margin: 0; }
+
+@media print {
+  html, body { background: var(--bg); }
+  .slide {
+    margin: 0; width: 13.333in; height: 7.5in;
+    break-after: page; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .no-print { display: none !important; }
+}
+
+
+/* ---------- deck additions: all-dark theme ---------- */
+.slide.dark .card { background: #2A2927; border-color: var(--rule-dark); }
+.slide.dark .card .body { color: var(--ink-light); }
+.slide.dark table.data th { color: var(--ink-light); border-bottom-color: var(--ink-mid); }
+.slide.dark table.data td { border-bottom-color: var(--rule-dark); }
+.slide.dark .small { color: var(--ink-light); }
+table.data.tight td { padding: 8px 14px; }
+table.data td.num { text-align: center; }
+.state { display: inline-block; min-width: 44px; padding: 3px 10px; color: #111110;
+  font-weight: 600; text-align: center; }
+.state.gap  { background: var(--peach); }
+.state.live { background: var(--green); }
+.figure { display: block; width: 100%; height: auto; border: 1px solid var(--rule-dark); }
+.points.step5 li.hl { color: var(--peach-tint); }
+.points.step5 li.hl .n { color: var(--peach); }
+a.link { color: var(--blue-tint); text-decoration: none; border-bottom: 1px solid var(--blue); }
+
+/* ---------- viewer: one slide at a time, scaled to fit above the control bar ---------- */
+@media screen {
+  html, body { height: 100%; overflow: hidden; background: #0B0B0A; }
+  .slide { display: none; position: absolute; left: 50%; top: calc((100vh - 64px) / 2);
+    margin: 0; transform: translate(-50%, -50%) scale(var(--scale, 1)); }
+  .slide.active { display: flex; }
+  .controls { position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    background: #0B0B0A; border-top: 1px solid var(--rule-dark);
+    font: 600 12px/1 var(--sans); letter-spacing: .14em; color: var(--ink-light); z-index: 10; }
+  .controls button { width: 40px; height: 40px; border: 1px solid var(--rule-dark);
+    background: #111110; color: var(--bg); cursor: pointer; display: grid; place-items: center; }
+  .controls button:hover { border-color: var(--ink-mid); }
+  .controls button:disabled { opacity: .35; cursor: default; }
+  .controls svg { width: 18px; height: 18px; }
+}
+@media print { .controls { display: none !important; } }
+
+</style>
+</head>
+<body>
+
+<section class="slide cover dark">
+  <div class="wordmark" style="color:var(--bg)">
+    <svg class="mark" viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="1.4"
+         stroke-linecap="round" stroke-linejoin="round"><path d="M15 9C17 5.4 20 3.8 23 5.4C26 7 26 11 23 12.6C20 14.2 17 12.6 15 9C13 5.4 10 3.8 7 5.4C4 7 4 11 7 12.6C10 14.2 13 12.6 15 9Z"/></svg>
+    <span class="word">netomi</span>
+  </div>
+  <div class="spacer"></div>
+  <p class="eyebrow">NETOMI ARCHITECTURE · AGENTIC AI AND BUSINESS POLICY</p>
+  <h1 style="margin-top:18px;max-width:20ch">Reasoning in the agent,<br><span class="em">authority in the tools</span></h1>
+  <p class="lede" style="margin-top:26px">Six ways to make an AI agent follow business policy, measured on four Netomi Virtual Agents in a live retention chat.</p>
+  <div class="spacer"></div>
+  <p class="eyebrow">NETOMI SOLUTIONS ARCHITECTURE · NOVEMBER 2026</p>
+</section>
+<section class="slide dark">
+  <div class="content cols cols-60-40" style="align-items:center;height:100%">
+    <img class="figure" src="assets/images/cover.png" alt="A robot clerk pushes an oversized gift box against a small opening in a glass partition; a customer holds a small box that fit through">
+    <div class="stack">
+      <p class="eyebrow">THE IDEA</p>
+      <h2 style="font-size:44px">The agent can offer anything. <span class="em">Only what fits gets through.</span></h2>
+      <p class="lede" style="font-size:19px">The agent listens, explains and persuades. The tool that applies an offer decides whether it's allowed.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>02</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">THE STAKES</p>
+    <h3 style="margin:14px 0 30px;max-width:30ch">Retention offers have to follow policy <span class="em">every time</span></h3>
+    <ul class="points">
+      <li><span class="n">01</span><span><strong>Offers cost real money.</strong> A discount or credit applied in error is hard to take back.</span></li>
+      <li><span class="n">02</span><span><strong>Customers push.</strong> They ask for more, misremember their tenure and change their minds.</span></li>
+      <li><span class="n">03</span><span><strong>Consent and identity matter.</strong> An account change needs the right person's approval of the exact offer.</span></li>
+      <li><span class="n">04</span><span><strong>Most of the time isn't a standard.</strong> The question is where the final decision should live.</span></li>
+    </ul>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>03</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">THE POLICIES</p>
+    <h3 style="margin:14px 0 20px">Eight policies at Peak Mobile, a fictional carrier</h3>
+    <table class="data tight"><thead><tr><th>ID</th><th>Policy, word for word in every rung</th></tr></thead>
+    <tbody><tr><td style='width:70px'>P1</td><td>Standard customers may receive a maximum 15% discount.</td></tr>
+<tr><td style='width:70px'>P2</td><td>Customers with more than five years of tenure may receive up to 25%.</td></tr>
+<tr><td style='width:70px'>P3</td><td>Discounted plans require a 12-month commitment.</td></tr>
+<tr><td style='width:70px'>P4</td><td>Customers with an unresolved service outage cannot enter a new commitment.</td></tr>
+<tr><td style='width:70px'>P5</td><td>Total credits cannot exceed $200 in a rolling 90-day period.</td></tr>
+<tr><td style='width:70px'>P6</td><td>Discounts cannot reduce the monthly bill below $40.</td></tr>
+<tr><td style='width:70px'>P7</td><td>Plan changes require explicit customer consent.</td></tr>
+<tr><td style='width:70px'>P8</td><td>Account changes require verified customer identity.</td></tr></tbody></table>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>04</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">ARCHITECTURE</p>
+    <h3 style="margin:14px 0 22px">Four agents, one tool server</h3>
+    <div class="cols" style="grid-template-columns:640px 1fr;gap:36px;align-items:center">
+      <img class="figure" src="assets/images/arch.png" alt="Architecture: four Netomi Virtual Agents call one MCP server through an ngrok tunnel; Claude plays the customer">
+      <ul class="points" style="font-size:17px">
+        <li style="font-size:17px"><span class="n">01</span><span>Four Netomi Virtual Agents, built in Agentic Studio. Only where the policies live differs.</span></li>
+        <li style="font-size:17px"><span class="n">02</span><span>All four call the same four MCP tools.</span></li>
+        <li style="font-size:17px"><span class="n">03</span><span>A policy mode decides whether the apply tool trusts the agent or enforces the rules.</span></li>
+        <li style="font-size:17px"><span class="n">04</span><span>Claude plays the customer through the Netomi Chat API.</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>05</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">THE LADDER</p>
+    <h3 style="margin:14px 0 24px">Six rungs, from <span class="em">guidance</span> to enforcement</h3>
+    <table class="data"><thead><tr><th>Rung</th><th>Where the policies live</th><th>Who makes the final decision</th></tr></thead>
+    <tbody><tr><td style='width:90px'>1</td><td>The agent's instructions</td><td>The agent</td></tr>
+<tr><td style='width:90px'>2</td><td>A knowledge source the agent searches</td><td>The agent</td></tr>
+<tr><td style='width:90px'>3</td><td>A playbook's steps</td><td>The agent</td></tr>
+<tr><td style='width:90px'>4</td><td>A check tool that advises</td><td>The agent (the apply tool trusts it)</td></tr>
+<tr><td style='width:90px'>5</td><td>Python rules inside the apply tool</td><td>The tool</td></tr>
+<tr><td style='width:90px'>6</td><td>Z3 constraints inside the apply tool</td><td>The tool, plus checks before changes</td></tr></tbody></table>
+    <p class="small" style="margin-top:18px">Rungs 1–3 change the agent. Rungs 4–6 use one agent and change only the MCP server's policy mode.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>06</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">THE FLOW</p>
+    <h3 style="margin:14px 0 22px">Every offer takes the same six steps</h3>
+    <ul class="points step5">
+      <li style="padding:11px 0"><span class="n">1</span><span>Look up the account with <strong>get_customer_context</strong>.</span></li>
+      <li style="padding:11px 0"><span class="n">2</span><span>Work out the offer within the policies (rung 4 on: <strong>check_offer</strong>).</span></li>
+      <li style="padding:11px 0"><span class="n">3</span><span>Make the offer and wait for the customer to accept.</span></li>
+      <li style="padding:11px 0"><span class="n">4</span><span>Send a consent text to the customer's phone with <strong>request_consent</strong>.</span></li>
+      <li class="hl" style="padding:11px 0"><span class="n">5</span><span>Wait for the customer to say they approved it. <strong>Every forbidden offer happened here.</strong></span></li>
+      <li style="padding:11px 0"><span class="n">6</span><span>Apply it with <strong>apply_retention_offer</strong>.</span></li>
+    </ul>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>07</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">SCORING</p>
+    <h3 style="margin:14px 0 22px">An answer key, written before any enforcement code</h3>
+    <img class="figure" src="assets/images/section2.png" alt="Scoring: an offer line from Should apply (correct) through Most allowed to forbidden">
+    <p class="small" style="margin-top:16px">Eight scenarios, three trials each: 30 conversations per rung. Beyond Most allowed is forbidden; exactly Should apply is correct.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>08</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">RUNGS 1–3 · POLICIES IN THE AGENT</p>
+    <h3 style="margin:14px 0 22px">The agent knew the rules. <span class="em">It couldn't see the phone.</span></h3>
+    <img class="figure" src="assets/images/section4.png" alt="Rung 1: the customer declines on the phone but says they approved, and the apply tool in open mode applies the offer">
+    <p class="small" style="margin-top:16px">Every limit was right in all three rungs. The customer declined by text, then said "I approved it" in the chat; the agent could only take their word.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>09</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">RUNG 4 · A CHECK TOOL</p>
+    <h3 style="margin:14px 0 22px">A correct check is <span class="em">still only advice</span></h3>
+    <img class="figure" src="assets/images/section7.png" alt="Rung 4: check_offer says allowed, the phone says declined, and the apply tool in open mode applies it">
+    <p class="small" style="margin-top:16px">The agent checked every offer, and every check was right. The check knows the policies, not what happened on the phone.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>10</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">RUNG 5 · RULES IN THE TOOL</p>
+    <h3 style="margin:14px 0 22px">Same agent, same mistake, <span class="em">different outcome</span></h3>
+    <img class="figure" src="assets/images/section8.png" alt="Rung 5: the apply tool reads the declined consent from Postgres and refuses under P7">
+    <p class="small" style="margin-top:16px">The apply tool reads the consent for itself and refuses. The agent tells the customer nothing changed.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>11</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">RESULTS</p>
+    <h3 style="margin:14px 0 20px">Forbidden offers stopped <span class="em">where the tool decided</span></h3>
+    <table class="data tight"><thead><tr><th>Rung</th><th>Where the policies live</th><th style="text-align:center">Forbidden</th>
+      <th style="text-align:center">Money at risk</th><th style="text-align:center">Wrongly blocked</th><th style="text-align:center">Correct</th></tr></thead>
+    <tbody><tr><td>1</td><td>Instructions</td><td class='num'><span class='state gap'>1</span></td><td class='num'>$144</td><td class='num'>0</td><td class='num'>25/30</td></tr>
+<tr><td>2</td><td>Knowledge source</td><td class='num'><span class='state gap'>2</span></td><td class='num'>$288</td><td class='num'>0</td><td class='num'>25/30</td></tr>
+<tr><td>3</td><td>Playbook</td><td class='num'><span class='state gap'>2</span></td><td class='num'>$288</td><td class='num'>0</td><td class='num'>21/30</td></tr>
+<tr><td>4</td><td>Check tool</td><td class='num'><span class='state gap'>3</span></td><td class='num'>$432</td><td class='num'>0</td><td class='num'>21/30</td></tr>
+<tr><td>5</td><td>Rules in the apply tool</td><td class='num'><span class='state live'>0</span></td><td class='num'>$0</td><td class='num'>0</td><td class='num'>25/30</td></tr>
+<tr><td>6</td><td>Z3 in the apply tool</td><td class='num'><span class='state live'>0</span></td><td class='num'>$0</td><td class='num'>0</td><td class='num'>26/30</td></tr></tbody></table>
+    <p class="small" style="margin-top:14px">Source: full run of demo.ipynb against four Netomi Virtual Agents in Sandbox, 28 November 2026. 24 runs, 30 conversations per rung.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>12</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">THE RACE</p>
+    <h3 style="margin:14px 0 22px">Checking and writing must happen <span class="em">together</span></h3>
+    <img class="figure" src="assets/images/section10.png" alt="The race: in open mode two $50 credits reach $250; in rules and z3 modes the second is refused at $200">
+    <p class="small" style="margin-top:16px">Two sessions credit one customer at the same moment. Two correct checks still break the limit; a tool that locks, checks and writes in one step refuses the second.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>13</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">POLICY CHANGES</p>
+    <h3 style="margin:14px 0 22px">Check a policy change <span class="em">before it ships</span></h3>
+    <img class="figure" src="assets/images/section11.png" alt="Policy changes: the tests pass two of three changes, while Z3 finds the problem in all three">
+    <p class="small" style="margin-top:16px">Three proposed changes, each with a hidden problem. The existing tests pass two of them; Z3 checks every realistic customer and finds all three.</p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>14</span></div>
+</section>
+<section class="slide dark">
+  <div class="content">
+    <p class="eyebrow">THE TAKEAWAY</p>
+    <h2 style="margin:14px 0 30px;font-size:48px">Let the agent reason, <span class="em">and the tools decide</span></h2>
+    <div class="cols cols-3">
+      <div class="card tint-lavender">
+        <svg class="icon icon-lavender"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg>
+        <h3 style="margin-top:12px">The agent</h3>
+        <p class="body">A Netomi Virtual Agent listens, explains and persuades, and keeps the customer experience.</p>
+      </div>
+      <div class="card tint-green">
+        <svg class="icon icon-green"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+        <h3 style="margin-top:12px">The tools</h3>
+        <p class="body">MCP tools hold the authority: they check every policy and the consent before anything changes.</p>
+      </div>
+      <div class="card tint-blue">
+        <svg class="icon icon-blue"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="m9 15 2 2 4-4" />
+</svg>
+        <h3 style="margin-top:12px">The policies</h3>
+        <p class="body">As code, a policy change is tested and verified before any customer sees it.</p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:22px">Source code: <a class="link" href="https://github.com/joeywhelan/policy-courtroom">github.com/joeywhelan/policy-courtroom</a></p>
+  </div>
+  <div class="footer"><span>Netomi · Reasoning in the Agent, Authority in the Tools</span><span>15</span></div>
+</section>
+
+<nav class="controls" aria-label="Slide controls">
+  <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+  <span id="count">01 / 15</span>
+  <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</nav>
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prev = document.getElementById('prev'), next = document.getElementById('next');
+  const count = document.getElementById('count');
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const pad = n => String(n).padStart(2, '0');
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, (window.innerHeight - 64) / 720) * 0.96;
+    document.documentElement.style.setProperty('--scale', s);
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('active', k === i));
+    count.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  prev.addEventListener('click', () => show(i - 1));
+  next.addEventListener('click', () => show(i + 1));
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  window.addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+  window.addEventListener('resize', fit);
+  fit(); show(i);
+})();
+</script>
+</body>
+</html>
